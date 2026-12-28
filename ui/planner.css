@@ -1,0 +1,315 @@
+/* Shared Windows planner, notes and task tray palette. */
+:root {
+  color-scheme:light;
+  --page:#f3f6f4; --surface:#fff; --ink:#192f2c; --muted:#4b635e;
+  --edge:#d5e0db; --button:#17664f; --on-button:white; --tint:#dff1e9;
+  --danger:#ac3439; --shadow:0 12px 34px #102d2621,0 2px 5px #102d260b;
+  --soft:color-mix(in srgb, var(--surface),var(--page) 58%);
+  --gridline:color-mix(in srgb, var(--surface),var(--edge) 43%);
+  --control:color-mix(in srgb,var(--edge),var(--muted) 24%);
+  --accent-text:var(--button);
+}
+:root[data-theme=gray] {
+  --page:#dce2e9; --surface:#f9fafc; --ink:#1e2b3b; --muted:#48576b;
+  --edge:#c2cbd7; --tint:#dbe3ef; --button:#415776;
+}
+:root[data-theme=blue] {
+  --page:#d6e7fb; --surface:#f9fcff; --ink:#152f54; --muted:#3f587b;
+  --edge:#b8cfe7; --tint:#dcecff; --button:#205fae;
+}
+:root[data-theme=pink] {
+  --page:#f6dfea; --surface:#fffbfe; --ink:#452239; --muted:#71495f;
+  --edge:#e4c5d6; --tint:#f7deed; --button:#963a6c;
+}
+:root[data-theme=red] {
+  --page:#f5dbd6; --surface:#fffaf8; --ink:#442622; --muted:#754940;
+  --edge:#e8c5bf; --tint:#f9dfd8; --button:#a33730;
+}
+:root[data-theme=dark] {
+  color-scheme:dark;
+  --page:#101a19; --surface:#1a2927; --ink:#edf7f3; --muted:#b2c9c1;
+  --edge:#374c48; --button:#8adbc0; --on-button:#0b3228; --tint:#29483f;
+  --danger:#ffa4a2; --shadow:0 16px 52px #0005;
+}
+:root[data-theme=charcoal] {
+  color-scheme:dark;
+  --page:#34363a; --surface:#42454b; --ink:#fff9f4; --muted:#e3ded9;
+  --edge:#61656e; --button:#ffb778; --on-button:#402311; --tint:#604c40;
+  --danger:#ffb8b8; --shadow:0 16px 52px #16171959;
+}
+* {box-sizing:border-box;scrollbar-width:thin;scrollbar-color:var(--control) transparent}
+body {background:var(--page);color:var(--ink);font:14px/1.4 "Segoe UI Variable Text","Segoe UI",sans-serif}
+h1,h2,h3,p {overflow-wrap:anywhere}
+h1,h2,h3 {letter-spacing:-.025em;color:var(--ink);font-weight:650}
+button,input,select,textarea,.appMenu>summary {font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--edge);border-radius:8px}
+button,.appMenu>summary {font-weight:550;padding:7px 12px;cursor:pointer}
+input,select,textarea {padding:8px 10px;min-width:0;border-color:var(--control)}
+input[type=checkbox],input[type=radio] {width:16px;height:16px;vertical-align:middle;margin:0 5px 2px 0;accent-color:var(--button);cursor:pointer}
+input[type=color] {cursor:pointer;padding:3px}
+input[type=color]::-webkit-color-swatch {border:0;border-radius:5px}
+input[type=color]::-webkit-color-swatch-wrapper {padding:1px}
+button:hover,.appMenu>summary:hover,.appMenu[open]>summary {background:var(--tint);border-color:var(--control)}
+button:disabled {opacity:.54;cursor:default}
+:is(button,input,textarea,select,summary,.block):focus-visible {outline:2px solid var(--button);outline-offset:2px}
+button.primary,.primary:hover,.addNote button[type=submit] {background:var(--button);color:var(--on-button);border-color:transparent}
+button.primary:hover,.addNote button[type=submit]:hover {filter:brightness(.93)}
+:is(.hint,.saved,.label,.time,.dailyNote small,.itemRow small,.searchresult small,.searchcount,.backlogItem small,.panel p,.searchDates small,.task small,body>p) {color:var(--muted);opacity:1;font-size:13px}
+input::placeholder,textarea::placeholder {color:var(--muted)}
+:is(.error,.delete,.backlogItem .overdue,#deleteBacklog,#clearPlanner,#clearDate,#contextDelete,#removeSelection,#confirmClear,.deleteNote) {color:var(--danger)}
+:is(.delete,#deleteBacklog,#clearPlanner,#clearDate,#contextDelete,#removeSelection,#confirmClear,.deleteNote):hover {background:color-mix(in srgb,var(--danger) 12%,var(--surface))}
+#confirmClear.primary {background:#a03339;color:#fff}
+header,.panel,.calendar,dialog,.heads,.times,.statusBar,#searchResults,.month-cell {background:var(--surface);color:var(--ink);border-color:var(--edge)}
+header {padding:12px 20px;gap:16px}
+header h1 {display:flex;gap:9px;align-items:center;font-size:22px}
+header h1 span {display:grid;place-items:center;border-radius:9px;width:32px;height:32px;background:var(--button);color:var(--on-button);font:23px/1 "Segoe UI Symbol"}
+header .searchbox {max-width:530px;gap:0}
+#search {padding:8px 12px 8px 36px;background:var(--soft);border:1px solid var(--edge);border-right:0;border-radius:9px 0 0 9px}
+#searchFilters {background:var(--soft);border-radius:0 9px 9px 0;color:var(--muted);font-size:13px}
+#searchFilters[aria-expanded=true],#searchFilters:hover {color:var(--ink);background:var(--tint)}
+header .searchDates {position:absolute;top:calc(100% + 6px);z-index:47;left:0;right:0;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px;box-shadow:var(--shadow);border:1px solid var(--edge);border-radius:12px}
+.searchDates label {display:grid;min-width:0;gap:4px;color:var(--muted);font-size:13px}
+.searchDates .actions {display:contents}
+.searchDates small {display:none}
+.searchDates :is(select,input) {width:100%;font-size:13px;padding:6px}
+#clearFilters {grid-column:1/-1;justify-self:end;font-size:13px}
+header #searchResults {margin-top:6px;padding:8px;box-shadow:var(--shadow);border:1px solid var(--edge);border-radius:12px;max-height:50vh;overflow:auto}
+header .searchDates:not([hidden])+#searchResults {top:calc(100% + 224px);max-height:calc(100vh - 340px)}
+.searchresult {border:0;margin:0;padding:9px}
+.searchcount {padding:6px 9px}
+.appNav {gap:1px}
+.appMenu>summary {border-color:transparent;background:transparent;padding:7px 10px;white-space:nowrap}
+.appMenu>summary::after {content:"\e70d" / "";font:10px "Segoe Fluent Icons","Segoe MDL2 Assets";margin-left:7px;color:var(--muted)}
+.menuItems,#blockContextMenu {padding:6px;box-shadow:var(--shadow);border:1px solid var(--edge);border-radius:12px;min-width:232px;max-height:calc(100vh - 96px);overflow:auto}
+.menuItems>button,#blockContextMenu button,.dateList button {display:flex;align-items:center;gap:11px;text-align:left;font-weight:500;background:transparent;border:0;width:100%;padding:9px 11px}
+.menuItems>button:hover,#blockContextMenu button:hover,.dateList button:hover {background:var(--tint)}
+.menuItems hr {margin:5px 4px;border:0;border-top:1px solid var(--edge)}
+.menuItems kbd {font:12px "Segoe UI";margin-left:auto;color:var(--muted)}
+.menuItems label {display:block;font-weight:600;color:var(--muted)}
+.menuItems select {width:100%;color:var(--ink)}
+#viewMenu .menuItems button {font-size:13px}
+#blockContextMenu #contextDelete,.dateList #clearDate {border-top:1px solid var(--edge);margin-top:6px;padding-top:12px;border-radius:0 0 7px 7px}
+#blockContextMenu {width:242px}
+#blockContextMenu button:focus-visible {outline-offset:-2px}
+.main {padding:12px 16px 35px;gap:12px}
+.toolbar {margin:0;gap:18px}
+.toolbar .date {gap:4px}
+.date #prev,.date #next {padding:0;width:34px;font-size:21px;line-height:1}
+.date input {font-weight:600;width:154px;padding:6px 9px}
+#today {margin-left:4px}
+.toolbar .actions:has(#dayView) {gap:2px;background:var(--surface);border:1px solid var(--edge);padding:3px;border-radius:10px;flex-wrap:nowrap}
+.toolbar .actions:has(#dayView) button {padding:4px 15px;min-height:28px;border:0;border-radius:6px;background:transparent;color:var(--muted)}
+.toolbar .actions:has(#dayView) button:hover {background:var(--tint)}
+.toolbar .actions:has(#dayView) button[aria-pressed=true] {background:var(--button);color:var(--on-button)}
+.toolbar .sidebarToggles {margin-left:auto;gap:6px}
+.sidebarToggles button {display:flex;align-items:center;gap:7px}
+.sidebarToggles button[aria-expanded=true] {background:var(--tint);border-color:var(--button)}
+.toolbar #currentTime {margin:0;font-size:13px;color:var(--muted)}
+.calendar {border-radius:12px;box-shadow:0 2px 4px #0b202408}
+.heads,.heads button,.heads span {background:var(--soft);color:var(--muted);border-color:var(--edge);font-weight:600}
+.heads button:hover {background:var(--tint)}
+.heads button.selected {background:var(--tint);color:var(--ink);box-shadow:inset 0 -3px var(--button)}
+.heads span {padding:0;align-content:center;text-align:center}
+.heads button span,.heads .month-date span {background:transparent;padding:0}
+.lane,.hourline,.time,.itemRow,.dailyNote,.template-step,.taskrow,.backlogItem {border-color:var(--edge)}
+.time.hour {color:var(--muted);font-size:12px;font-weight:500;font-variant-numeric:tabular-nums}
+.month-cell.today {box-shadow:inset 0 0 0 2px var(--button)}
+.month-date {background:transparent;color:var(--ink);border:0}
+:is(.block,.task,.month-event) {background:color-mix(in srgb,var(--accent) 15%,var(--surface));color:#15282b;border-color:var(--accent)}
+:root:is([data-theme=charcoal],[data-theme=dark]) :is(.block,.task,.month-event) {background:color-mix(in srgb,var(--accent) 24%,#182426);color:#fff}
+:is(.block,.task) small {opacity:1;color:inherit}
+.block {border-radius:6px}
+.statusBar {min-height:32px;padding:3px 16px;font-size:12px;gap:10px}
+.statusBar .saved {font-size:12px}
+.statusBar button {color:var(--muted);border:0;font-weight:400}
+#backupIndicator.error {color:var(--danger)}
+@media(max-width:1050px){
+ header {padding:10px 12px;gap:8px}
+ .appMenu>summary {padding:6px}
+ .toolbar {gap:8px}
+ .toolbar #currentTime {display:none}
+ .toolbar .actions:has(#dayView) button {padding:4px 9px}
+ .main {padding-inline:10px}
+}
+@media(max-width:830px){
+ header .searchbox {order:3;max-width:none;flex-basis:100%}
+ .toolbar {gap:6px}
+ .sidebarToggles button {padding-inline:7px}
+}
+/* Dialogs and compact panels */
+dialog {padding:22px 24px;box-shadow:var(--shadow),0 20px 100px #071e2526;border-radius:16px;max-height:calc(100vh - 40px);max-width:calc(100vw - 36px);width:470px}
+dialog::backdrop {background:#0a151d61;backdrop-filter:blur(2px)}
+dialog h2 {font-size:20px;margin:0 0 16px}
+dialog h3,.panel h2 {font-size:16px;margin:0 0 10px}
+dialog p:empty {display:none}
+dialog .hint,.panel p {line-height:1.5;margin:8px 0 12px}
+dialog .label,.appearanceLabel,.panel .label {display:block;font-weight:550;font-size:13px;color:var(--muted);margin:12px 0 5px}
+dialog label:has(input[type=checkbox]) {font-size:14px;color:var(--ink);font-weight:450}
+dialog label :is(input:not([type=checkbox]),select,textarea) {margin-top:5px}
+dialog .dialogbuttons {display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:18px;padding-top:15px;border-top:1px solid var(--edge)}
+.dialogbuttons :is(.delete,#deleteBacklog,.deleteNote,#newTask) {margin-right:auto}
+dialog .dialogbuttons :is(.delete,#deleteBacklog,.deleteNote) {background:transparent;border-color:transparent}
+dialog fieldset,.template-builder {border:1px solid var(--edge);background:var(--soft);border-radius:10px;min-width:0;margin:10px 0;padding:11px}
+dialog legend {font-size:13px;color:var(--muted);padding:0 5px}
+dialog details>summary {cursor:pointer;font-weight:600;color:var(--accent-text);margin:14px 0 8px}
+#dateActions {padding:20px;width:390px}
+.dateTitle {display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:16px}
+#actionDate {font-size:18px;margin:0;letter-spacing:-.02em}
+.iconClose {font-size:21px;min-height:30px;line-height:1;padding:2px 7px;border:0;color:var(--muted)}
+.dateViews {display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.dateViews button {display:grid;justify-items:center;gap:6px;padding:13px 0 10px;background:var(--soft);font-weight:550;font-size:13px}
+.dateViews button:hover {background:var(--tint);border-color:var(--button)}
+.dateList button {min-height:41px}
+.dateList button:not(#clearDate)::after {content:"\e76c";font:11px "Segoe Fluent Icons","Segoe MDL2 Assets";color:var(--muted);margin-left:auto}
+#editor {width:520px}
+.taskChoice,.timeFields,.twocol {display:grid;gap:12px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.taskChoice {grid-template-columns:minmax(0,1fr) 92px}
+.timeFields {grid-template-columns:1.25fr 1fr 1fr}
+.taskChoice>div,.timeFields>div,.twocol>* {min-width:0}
+#blockColor {width:100%;height:38px;margin:0}
+#editor .note {height:70px;min-height:50px}
+#editor .blockReminderSettings {display:flex;align-items:center;gap:10px;border:0;padding:0;background:transparent}
+#blockReminderMinutes {margin:0;width:68px;padding:5px 7px}
+#editSimilar,#templateTomorrow,#templateUseDay {background:transparent;color:var(--accent-text);border:0;padding:4px 0;font-size:13px}
+#editSimilar:hover,#templateTomorrow:hover,#templateUseDay:hover {text-decoration:underline}
+#repeatFields {background:var(--soft);padding:10px;border-radius:10px}
+#repeatFields .label {margin-top:4px}
+#weekdayChecks,#templateWeekdays,.workingDays {display:flex;gap:4px;flex-wrap:wrap}
+:is(#weekdayChecks,#templateWeekdays,.workingDays) label {flex:1;text-align:center;cursor:pointer;position:relative;font-size:13px;padding:7px 5px;border-radius:7px;border:1px solid var(--edge);background:var(--surface)}
+:is(#weekdayChecks,#templateWeekdays,.workingDays) label:has(:checked) {color:var(--on-button);background:var(--button);border-color:transparent}
+:is(#weekdayChecks,#templateWeekdays,.workingDays) label:focus-within {outline:2px solid var(--button);outline-offset:1px}
+:is(#weekdayChecks,#templateWeekdays,.workingDays) input[type=checkbox] {position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%}
+#dayTemplateDialog {width:900px}
+.templateColumns {display:grid;grid-template-columns:1fr 1fr;gap:26px}
+.template-step {min-width:0;padding:16px 0 0}
+.template-step h3 {margin:0 0 10px}
+.template-step .label {margin-top:9px}
+.template-step textarea {min-height:48px;height:55px}
+.template-step .template-builder {margin:8px 0}
+#templateDraftList {max-height:145px;overflow:auto;color:var(--muted);font-size:13px}
+#templateTargetSummary {overflow-wrap:anywhere}
+#dayTemplateDialog .dialogbuttons {margin-top:10px}
+#taskEditor {width:690px}
+#taskRows {max-height:55vh;overflow:auto;padding-right:5px}
+#taskRows .taskrow {grid-template-columns:36px minmax(110px,1fr) 78px 85px auto;gap:10px;margin:0;padding:10px 2px;align-items:end}
+.taskrow input[type=color] {width:36px}
+.taskrow label {font-size:12px;color:var(--muted)}
+.taskrow .taskarchive,.taskrow>button {grid-column:auto;align-self:end;line-height:36px}
+.taskrow>button {border:0;background:transparent;color:var(--danger);padding:0 4px;font-size:13px}
+.taskrow>button:hover {text-decoration:underline}
+.taskrow .reassign {grid-column:2/-1}
+#preferencesDialog .panel {margin:0;background:transparent;box-shadow:none}
+#preferencesDialog h2,#preferencesDialog h3 {margin:10px 0 8px}
+#preferencesDialog>.primary,#calendarHelp button {display:block;margin-left:auto}
+.hours {display:flex;align-items:center;gap:8px;margin:8px 0 16px}
+#calendarHelp dt {font-weight:600}
+#calendarHelp dd {color:var(--muted);margin:3px 0 13px}
+#calendarImportDialog,#daysOffDialog,#similarDialog {width:510px}
+#calendarImportDialog input[type=file] {display:block;width:100%;margin-bottom:12px}
+#calendarImportDialog pre {background:var(--soft);border-radius:9px;padding:10px;overflow-wrap:anywhere}
+#calendarImportDialog summary {color:var(--accent-text)}
+#cleanupDialog .actions,.noteTools {gap:6px}
+#cleanupList .itemRow {padding:9px 0}
+#selectionActions {display:flex;align-items:center;gap:6px;box-shadow:var(--shadow);width:max-content;max-width:96vw}
+#backlogList .backlogItem {padding:10px;display:grid;grid-template-columns:18px 1fr;column-gap:8px;border-left:3px solid var(--accent);background:var(--soft)}
+.backlogItem input {margin-top:6px}
+.backlogItem .backlogTitle {background:transparent;min-height:0}
+.backlogItem small,.backlogItem button:last-child {grid-column:2}
+.backlogItem button:last-child {justify-self:start;font-size:13px;border:0;color:var(--accent-text);background:transparent;padding:0;min-height:22px}
+.backlogItem button:last-child:hover {text-decoration:underline}
+.leftSidebar,.rightSidebar {max-height:calc(100vh - 170px)}
+.panel {border-radius:12px}
+.panel h2 {margin:0 0 12px}
+.noteTools {align-items:center}
+.noteTools button,.noteTools .appMenu>summary {padding:6px 8px;font-size:13px}
+#noteMenu .menuItems {min-width:176px}
+.dailyNote small {font-size:12px;color:var(--muted)}
+.noteBody {color:var(--ink)}
+#notesRoot .noteTools {display:flex;flex-wrap:wrap}
+#notesRoot>p.hint {display:none}
+body:has(#tasks) .label {color:var(--muted);font-weight:600;letter-spacing:.035em;font-size:12px}
+#tasks .task {border-left:4px solid var(--accent);padding:10px 12px}
+#tasks .task small {font-size:12px}
+#clearUsed {font-size:13px;padding:6px 10px}
+@media(max-width:810px){
+ .templateColumns {grid-template-columns:1fr}
+ #taskRows .taskrow {gap:6px}
+}
+/* Windows system glyphs use the local font and follow the theme. */
+:is(.menuItems button,#blockContextMenu button,.dateList button,.dateViews button,.sidebarToggles button,.searchbox)::before {
+  content:var(--glyph,"") / "";font:16px "Segoe Fluent Icons","Segoe MDL2 Assets";color:var(--muted);width:18px;flex:none;text-align:center;
+}
+.dateViews button::before {font-size:21px;color:var(--accent-text);width:auto}
+:is(#contextDelete,#clearPlanner,#clearDate)::before {color:var(--danger)}
+header .searchbox::before {z-index:1;content:"\e721";font:16px "Segoe Fluent Icons","Segoe MDL2 Assets";color:var(--muted);position:absolute;top:11px;left:11px;pointer-events:none}
+#add {--glyph:"\e710"}
+#taskTray {--glyph:"\e80a"}
+#manageTasks,#openSettings {--glyph:"\e790"}
+#dayTemplates,#applyDateTemplate {--glyph:"\e8b6"}
+#previous {--glyph:"\e8c8"}
+#undo {--glyph:"\e7a7"}
+#redo {--glyph:"\e7a6"}
+#recurringList {--glyph:"\e895"}
+#csv {--glyph:"\e9f9"}
+#export,#saveDateTemplate {--glyph:"\e74e"}
+#autoRestore {--glyph:"\e81c"}
+#openBackups {--glyph:"\e8b7"}
+#importCalendar,#import {--glyph:"\e8b5"}
+#calendarExport {--glyph:"\e898"}
+#contextEdit {--glyph:"\e70f"}
+#contextSimilar {--glyph:"\e8fd"}
+#copyBlockNotes,#copyBlockOnly {--glyph:"\e8c8"}
+#contextPaste {--glyph:"\e77f"}
+#contextDelete,#clearDate,#clearPlanner {--glyph:"\e74d"}
+#toggleleftSidebar {--glyph:"\e9d5"}
+#togglerightSidebar {--glyph:"\e70b"}
+#showHelp {--glyph:"\e897"}
+#openDate {--glyph:"\e8bf"}
+#anchorWeek {--glyph:"\e8c0"}
+#anchorMonth {--glyph:"\e787"}
+.template-step>label:has(input[type=checkbox]) {display:block;margin:10px 0}
+#templateUseDay {margin-left:10px}
+#templateWeekdays label,#weekdayChecks label {font-size:13px}
+#dateActions .dateList #clearDate::before {color:var(--danger)}
+#dateActions .iconClose:focus-visible {outline-offset:0}
+.block {container-type:inline-size}
+@container (max-width:110px) {
+  .block small {white-space:normal;text-wrap:balance;line-height:1.3}
+}
+@container (max-width:80px) {
+  .block small {display:none}
+}
+#viewMenu .menuItems button::before,#noteMenu .menuItems button::before {display:none}
+#todoFilter {width:100%;margin-top:6px;font-size:13px}
+#todoFilter:focus-visible {outline-offset:0}
+#settingsMenu .menuItems {min-width:215px}
+#daysOffDialog .twocol {align-items:end;margin-bottom:8px}
+#daysOffDialog #importHolidays {margin-left:8px}
+#daysOffDialog #addOffDate {margin-top:10px}
+#backlogList .overdue {color:var(--danger)}
+#taskRows .taskarchive {font-size:13px}
+#taskRows .taskrow:focus-within {background:var(--soft)}
+#tasks button.task:hover {outline:2px solid var(--accent);outline-offset:-2px}
+#notesRoot>h2 {font-size:20px}
+#dailyNotesPanel .label {display:flex;align-items:center;justify-content:space-between;gap:5px}
+#dailyNotesPanel .noteDate {max-width:145px;padding:5px 6px}
+.noteTools .appMenu>summary {background:var(--soft);border-color:var(--edge)}
+#noteMenu .menuItems {max-width:205px}
+#editor .taskChoice input[type=color] {height:38px}
+#editor .taskChoice .label {margin-top:6px}
+#similarText {width:100%;min-height:88px;resize:vertical}
+#similarCount {background:var(--soft);color:var(--muted);border-radius:8px;padding:10px 12px;font-size:13px}
+.seriesrow {border-left:4px solid var(--accent);padding:11px 14px}
+.seriesrow small {font-size:13px;color:var(--muted)}
+#seriesRows {max-height:60vh;overflow:auto}
+#actionDate:focus {outline:0}
+#actionDate {line-height:1.35}
+#clearError,#taskError {color:var(--danger)}
+#icsSave,#notesExportAll {white-space:nowrap}
+#notesExportAll {margin-right:auto}
+#notesRoot .noteTools {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#notesRoot .noteTools button {min-width:0;padding:7px}
+#notesRoot [hidden] {display:none}
+#notesRoot .label {display:flex;align-items:center;gap:12px}
+#notesRoot .label input {flex:1;min-width:0}
+#notesRoot .editNote .label {display:block}
+#notesRoot .noteDate {max-width:165px}

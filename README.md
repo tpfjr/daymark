@@ -23,7 +23,7 @@ npm test also runs the historical storage/fault-injection, import and Electron d
 
 ## Install and upgrade
 
-### Integrated planner controls in 1.11.0
+### Planner controls in 1.14.0
 
 - Day, Week, and Month show the same saved calendar. Click a month date to open
   that day, or an event to edit its session notes. The current-time label updates
@@ -43,13 +43,12 @@ npm test also runs the historical storage/fault-injection, import and Electron d
   Right-click another time or month date to paste. The paste dialog lets you
   choose the exact date and start time. Copies are independent, not recurring.
 - Day templates: name a draft, add task/time blocks (or use the selected day's
-  blocks), then Save template. In step 2 choose the saved template, first/last
+  blocks), then Save template. Under Apply a template choose the saved template, first/last
   dates and weekdays. Review the listed dates and Apply. Saving alone does not
   schedule anything; checking weekdays filters the selected date range.
-- Tasks and time totals occupy the collapsible left sidebar; daily notes occupy
-  the independently collapsible right sidebar. Working hours and holidays are in
-  Settings, and history/backup actions are in Data. Narrow windows put notes below
-  the calendar. The new layout also supports the month view.
+- Open **Tasks** for your to-dos. Filter by task when more than one category is available, then drag a to-do onto the calendar or choose Schedule. Open **Notes** to write, link or carry notes. The More menu contains text import, export and the pop-out window.
+- The date menu groups day, rolling week and rolling month views above template actions. Deleting that date’s blocks requires confirmation.
+- This version removes the hours summary, time-by-task panel, reports and weekly review. Day CSV and calendar export are available in Data.
 
 Quit the old app via File > Quit. Run the setup EXE. The installer supports per-user
 installation, choosing a directory, in-place upgrades, and uninstall. Planner data
@@ -91,8 +90,7 @@ omitted. Older Daymark individual-note files use SUMMARY plus the [x] marker; te
 is not concatenated twice. Existing matching notes keep your edits.
 
 Uncheck Include notes as all-day events to avoid note banners. Scheduled events and
-linked-note descriptions still export. There is no account synchronization. Weekly
-review counts unique note IDs, completed if any copy in that week is complete.
+linked-note descriptions still export. There is no account synchronization.
 
 ## Third-party components
 
@@ -100,10 +98,10 @@ Keep THIRD-PARTY-NOTICES.txt, ICAL-LICENSE.txt, IMMER-LICENSE.txt,
 ELECTRON-LICENSE.txt and runtime LICENSE/LICENSES.chromium.html with distributions.
 Electron is pinned at 45.2.3. No automatic update client is bundled.
 
-## Calendar-first layout (1.11)
+## Calendar layout
 
-Plan contains tasks, templates, repeating schedules and reviews. Data contains imports,
-exports and backups. View selects Compact (72 px/hour), Balanced (96, default) or
+Plan contains tasks, templates, repeating schedules, Undo and Redo. Data contains imports,
+exports and backups. View selects Fit to window (default), Compact (72 px/hour), Balanced (96) or
 Spacious (144). Settings contains appearance, working days, holidays and displayed hours.
 The calendar still snaps to ten minutes; only hour labels are printed. Tasks and Notes
 can be collapsed independently. On narrow windows, Notes moves below the calendar.
