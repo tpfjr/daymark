@@ -6,7 +6,7 @@
   --danger:#ac3439; --shadow:0 12px 34px #102d2621,0 2px 5px #102d260b;
   --soft:color-mix(in srgb, var(--surface),var(--page) 58%);
   --gridline:color-mix(in srgb, var(--surface),var(--edge) 43%);
-  --control:color-mix(in srgb,var(--edge),var(--muted) 24%);
+  --control:color-mix(in srgb,var(--edge),var(--muted) 65%);
   --accent-text:var(--button);
 }
 :root[data-theme=gray] {
@@ -29,12 +29,14 @@
   color-scheme:dark;
   --page:#101a19; --surface:#1a2927; --ink:#edf7f3; --muted:#b2c9c1;
   --edge:#374c48; --button:#8adbc0; --on-button:#0b3228; --tint:#29483f;
+  --control:color-mix(in srgb,var(--edge),var(--muted) 48%);
   --danger:#ffa4a2; --shadow:0 16px 52px #0005;
 }
 :root[data-theme=charcoal] {
   color-scheme:dark;
   --page:#34363a; --surface:#42454b; --ink:#fff9f4; --muted:#e3ded9;
   --edge:#61656e; --button:#ffb778; --on-button:#402311; --tint:#604c40;
+  --control:color-mix(in srgb,var(--edge),var(--muted) 48%);
   --danger:#ffb8b8; --shadow:0 16px 52px #16171959;
 }
 * {box-sizing:border-box;scrollbar-width:thin;scrollbar-color:var(--control) transparent}
@@ -62,18 +64,24 @@ header,.panel,.calendar,dialog,.heads,.times,.statusBar,#searchResults,.month-ce
 header {padding:12px 20px;gap:16px}
 header h1 {display:flex;gap:9px;align-items:center;font-size:22px}
 header h1 span {display:grid;place-items:center;border-radius:9px;width:32px;height:32px;background:var(--button);color:var(--on-button);font:23px/1 "Segoe UI Symbol"}
-header .searchbox {max-width:530px;gap:0}
-#search {padding:8px 12px 8px 36px;background:var(--soft);border:1px solid var(--edge);border-right:0;border-radius:9px 0 0 9px}
-#searchFilters {background:var(--soft);border-radius:0 9px 9px 0;color:var(--muted);font-size:13px}
+header .searchbox {max-width:530px;gap:0;grid-template-columns:minmax(0,1fr) auto}
+.searchPanel {
+  position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:47;
+  display:flex;flex-direction:column;gap:6px;max-height:min(70vh,calc(100vh - 135px));
+  overflow:auto;box-shadow:var(--shadow);border-radius:12px;
+}
+.searchPanel>* {flex:none}
+.searchPanel:has(>.searchDates[hidden]) {max-height:50vh}
+#search {padding:8px 12px 8px 36px;background:var(--soft);border:1px solid var(--control);border-right:0;border-radius:9px 0 0 9px}
+#searchFilters {background:var(--soft);border-color:var(--control);border-radius:0 9px 9px 0;color:var(--muted);font-size:13px}
 #searchFilters[aria-expanded=true],#searchFilters:hover {color:var(--ink);background:var(--tint)}
-header .searchDates {position:absolute;top:calc(100% + 6px);z-index:47;left:0;right:0;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px;box-shadow:var(--shadow);border:1px solid var(--edge);border-radius:12px}
+header .searchDates {margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(155px,40%)),1fr));gap:10px;padding:14px;border:1px solid var(--edge);border-radius:12px}
 .searchDates label {display:grid;min-width:0;gap:4px;color:var(--muted);font-size:13px}
 .searchDates .actions {display:contents}
 .searchDates small {display:none}
 .searchDates :is(select,input) {width:100%;font-size:13px;padding:6px}
 #clearFilters {grid-column:1/-1;justify-self:end;font-size:13px}
-header #searchResults {margin-top:6px;padding:8px;box-shadow:var(--shadow);border:1px solid var(--edge);border-radius:12px;max-height:50vh;overflow:auto}
-header .searchDates:not([hidden])+#searchResults {top:calc(100% + 224px);max-height:calc(100vh - 340px)}
+header #searchResults {margin:0;padding:8px;border:1px solid var(--edge);border-radius:12px;max-height:none;overflow:visible}
 .searchresult {border:0;margin:0;padding:9px}
 .searchcount {padding:6px 9px}
 .appNav {gap:1px}
@@ -114,7 +122,7 @@ header .searchDates:not([hidden])+#searchResults {top:calc(100% + 224px);max-hei
 .time.hour {color:var(--muted);font-size:12px;font-weight:500;font-variant-numeric:tabular-nums}
 .month-cell.today {box-shadow:inset 0 0 0 2px var(--button)}
 .month-date {background:transparent;color:var(--ink);border:0}
-:is(.block,.task,.month-event) {background:color-mix(in srgb,var(--accent) 15%,var(--surface));color:#15282b;border-color:var(--accent)}
+:is(.block,button.task,button.month-event) {background:color-mix(in srgb,var(--accent) 15%,var(--surface));color:#15282b;border-color:var(--accent)}
 :root:is([data-theme=charcoal],[data-theme=dark]) :is(.block,.task,.month-event) {background:color-mix(in srgb,var(--accent) 24%,#182426);color:#fff}
 :is(.block,.task) small {opacity:1;color:inherit}
 .block {border-radius:6px}
@@ -227,12 +235,28 @@ dialog details>summary {cursor:pointer;font-weight:600;color:var(--accent-text);
 #notesRoot .noteTools {display:flex;flex-wrap:wrap}
 #notesRoot>p.hint {display:none}
 body:has(#tasks) .label {color:var(--muted);font-weight:600;letter-spacing:.035em;font-size:12px}
-#tasks .task {border-left:4px solid var(--accent);padding:10px 12px}
-#tasks .task small {font-size:12px}
+/* Pop-out windows share the planner palette, forms and focus styles. */
+body:has(#notesRoot) {margin:20px}
+body:has(#tasks) {padding:16px;margin:0}
+body:has(#tasks) h1 {font-size:21px;margin:0 0 6px}
+body:has(#tasks) p {line-height:1.6}
+#filter {width:100%;margin:8px 0 14px}
+#tasks .label {text-transform:uppercase;margin:18px 0 8px}
+#tasks .task {display:block;width:100%;text-align:left;cursor:grab;margin:8px 0;border-left:4px solid var(--accent);padding:10px 12px}
+#tasks .task:active {cursor:grabbing}
+#tasks .task :is(strong,small) {display:block;overflow-wrap:anywhere}
+#tasks .task small {margin-top:5px;font-size:12px}
 #clearUsed {font-size:13px;padding:6px 10px}
 @media(max-width:810px){
  .templateColumns {grid-template-columns:1fr}
  #taskRows .taskrow {gap:6px}
+}
+@media(max-width:600px){
+ #taskEditor {padding:15px}
+ #taskRows .taskrow {grid-template-columns:36px minmax(0,1fr) 78px}
+ #taskRows .taskarchive {grid-column:1/3}
+ #taskRows .taskrow>button {justify-self:end}
+ #taskRows .reassign {grid-column:1/-1;width:100%}
 }
 /* Windows system glyphs use the local font and follow the theme. */
 :is(.menuItems button,#blockContextMenu button,.dateList button,.dateViews button,.sidebarToggles button,.searchbox)::before {
@@ -240,7 +264,7 @@ body:has(#tasks) .label {color:var(--muted);font-weight:600;letter-spacing:.035e
 }
 .dateViews button::before {font-size:21px;color:var(--accent-text);width:auto}
 :is(#contextDelete,#clearPlanner,#clearDate)::before {color:var(--danger)}
-header .searchbox::before {z-index:1;content:"\e721";font:16px "Segoe Fluent Icons","Segoe MDL2 Assets";color:var(--muted);position:absolute;top:11px;left:11px;pointer-events:none}
+header .searchbox::before {z-index:1;content:"\e721" / "";font:16px "Segoe Fluent Icons","Segoe MDL2 Assets";color:var(--muted);position:absolute;top:11px;left:11px;pointer-events:none}
 #add {--glyph:"\e710"}
 #taskTray {--glyph:"\e80a"}
 #manageTasks,#openSettings {--glyph:"\e790"}
@@ -288,7 +312,7 @@ header .searchbox::before {z-index:1;content:"\e721";font:16px "Segoe Fluent Ico
 #backlogList .overdue {color:var(--danger)}
 #taskRows .taskarchive {font-size:13px}
 #taskRows .taskrow:focus-within {background:var(--soft)}
-#tasks button.task:hover {outline:2px solid var(--accent);outline-offset:-2px}
+:is(.task,.month-event):hover:not(:focus-visible) {outline:2px solid var(--accent);outline-offset:-2px}
 #notesRoot>h2 {font-size:20px}
 #dailyNotesPanel .label {display:flex;align-items:center;justify-content:space-between;gap:5px}
 #dailyNotesPanel .noteDate {max-width:145px;padding:5px 6px}
@@ -309,7 +333,7 @@ header .searchbox::before {z-index:1;content:"\e721";font:16px "Segoe Fluent Ico
 #notesRoot .noteTools {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 #notesRoot .noteTools button {min-width:0;padding:7px}
 #notesRoot [hidden] {display:none}
-#notesRoot .label {display:flex;align-items:center;gap:12px}
+#notesRoot .label {margin:12px 0;display:flex;align-items:center;gap:12px}
 #notesRoot .label input {flex:1;min-width:0}
 #notesRoot .editNote .label {display:block}
 #notesRoot .noteDate {max-width:165px}

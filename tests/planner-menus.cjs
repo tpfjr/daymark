@@ -38,6 +38,7 @@ const {launch} = require('./native-harness.cjs');
     await click('#calendarExport');
     assert.ok(await page.locator('#icsSave').isVisible());
     await page.keyboard.press('Escape');
+    let minimumBorder = Infinity;
     for (const theme of ['light','gray','blue','pink','red','charcoal','dark']) {
       await page.evaluate(theme => window.desktop.setTheme(theme), theme);
       await page.waitForFunction(theme => document.documentElement.dataset.theme === theme, theme);
@@ -49,17 +50,32 @@ const {launch} = require('./native-harness.cjs');
             .map(v => v <= .04045 ? v/12.92 : ((v+.055)/1.055)**2.4);
           return .2126*r + .7152*g + .0722*b;
         }
-        return [['.time.hour','.times'],['#actionDate','#dateActions'],['#clearDate','#dateActions'],
+        const text = [['.time.hour','.times'],['#actionDate','#dateActions'],['#clearDate','#dateActions'],
           ['#anchorMonth','#anchorMonth'],['#saveDateTemplate','#dateActions'],['#weekView','#weekView']]
           .map(([selector,background]) => {
             const fg = luminance(getComputedStyle(document.querySelector(selector)).color);
             const bg = luminance(getComputedStyle(document.querySelector(background)).backgroundColor);
             return [selector,(Math.max(fg,bg)+.05)/(Math.min(fg,bg)+.05)];
           });
+        const borders = ['#search','#searchFilters','#searchTask','#searchFrom','#entryNotes','#todoFilter','#date'].map(selector=>{
+          const style=getComputedStyle(document.querySelector(selector));
+          const edge=luminance(style.borderLeftColor);
+          const adjacent=[style.backgroundColor,getComputedStyle(selector==='#date'?document.body:document.querySelector('header')).backgroundColor];
+          const ratio=Math.min(...adjacent.map(color=>{
+            const bg=luminance(color);
+            return (Math.max(edge,bg)+.05)/(Math.min(edge,bg)+.05);
+          }));
+          return [selector,ratio,3];
+        });
+        return text.concat(borders);
       });
-      for (const [selector,ratio] of checks) assert.ok(ratio >= 4.5, theme+' '+selector+' '+ratio);
+      for (const [selector,ratio,minimum=4.5] of checks) {
+        if (minimum===3) minimumBorder=Math.min(minimumBorder,ratio);
+        assert.ok(ratio >= minimum, theme+' '+selector+' '+ratio);
+      }
       await click('#dateActions .iconClose');
     }
+    console.log('Minimum tested control border contrast',minimumBorder.toFixed(2));
     assert.deepEqual(errors, []);
     console.log('PASS direct to-dos, filtering, backups, calendar export and date-menu contrast in seven themes');
   } finally {

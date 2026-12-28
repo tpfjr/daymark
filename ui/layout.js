@@ -33,11 +33,8 @@ for(const [action,title] of [['anchorWeek','Week starting on selected date'],['a
 }
 const left=element('aside','leftSidebar'),right=element('aside','rightSidebar');left.id='leftSidebar';right.id='rightSidebar';left.setAttribute('aria-label','To-dos');right.setAttribute('aria-label','Daily notes');left.append($('backlogList').closest('.panel'));right.append($('dailyNotesPanel'));layoutMain.append(left,right);
 for(let [key,id,title]of [['leftOpen','leftSidebar','Tasks'],['rightOpen','rightSidebar','Notes']]){let button=element('button',null,title);button.id='toggle'+id;button.setAttribute('aria-controls',id);button.onclick=()=>{layoutPrefs[key]=!layoutPrefs[key];applyLayout();saveLayout()};toggles.append(button)}
-const searchDates=document.querySelector('.searchDates'),filterToggle=element('button',null,'Filters');filterToggle.id='searchFilters';filterToggle.setAttribute('aria-expanded','false');searchDates.append($('searchType').closest('.actions'));searchDates.hidden=true;function setFilters(show){
-  searchDates.hidden=!show;
-  filterToggle.setAttribute('aria-expanded',String(show));
-}
-filterToggle.onclick=()=>setFilters(searchDates.hidden);
+const searchDates=document.querySelector('.searchDates'),filterToggle=element('button',null,'Filters');filterToggle.id='searchFilters';filterToggle.setAttribute('aria-expanded','false');searchDates.append($('searchType').closest('.actions'));searchDates.hidden=true;
+filterToggle.onclick=()=>setSearchFilters(searchDates.hidden);
 const clearFilters=element('button',null,'Clear filters');
 clearFilters.id='clearFilters';
 clearFilters.onclick=()=>{
@@ -45,28 +42,18 @@ clearFilters.onclick=()=>{
   updateFilterCount();
   queueSearch();
 };
-function updateFilterCount(){
-  const count=['searchFrom','searchTo','searchType','searchTask'].filter(id=>$(id).value).length;
-  filterToggle.textContent=count?'Filters · '+count:'Filters';
-}
 searchDates.addEventListener('change',updateFilterCount);
 searchDates.append(clearFilters);
+const searchPanel=element('div','searchPanel');
+searchDates.before(searchPanel);
+searchPanel.append(searchDates,$('searchResults'));
 document.addEventListener('click',event=>{
-  if(event.target.closest('.searchbox'))return;
-  setFilters(false);
-  $('searchResults').hidden=true;
-  clearTimeout(searchTimer);
-  searchVersion++;
+  if(!event.target.closest('.searchbox'))dismissSearch();
 });
 $('search').addEventListener('focus',queueSearch);
-$('search').addEventListener('input',()=>setFilters(false));
+$('search').addEventListener('input',()=>setSearchFilters(false));
 $('search').closest('.searchbox').addEventListener('keydown',event=>{
-  if(event.key==='Escape'){
-    setFilters(false);
-    $('searchResults').hidden=true;
-    clearTimeout(searchTimer);
-    searchVersion++;
-  }
+  if(event.key==='Escape')dismissSearch();
 });
 $('search').after(filterToggle);$('search').placeholder='Search your planner…';
 const noteTools=$('dailyNotesPanel').querySelector('.noteTools'),noteMenu=menu('More','noteMenu');noteTools.append(noteMenu);for(let action of ['pop','export','calendar','import']){let button=noteTools.querySelector('[data-action='+action+']');noteMenu.querySelector('.menuItems').append(button)}
@@ -98,6 +85,9 @@ settingsMenu.querySelector('.menuItems').append(helpButton);
 const shortcutKeys={add:'N',undo:'Ctrl Z',redo:'Ctrl Y'};
 for(const [id,key] of Object.entries(shortcutKeys)){const hint=element('kbd',null,key);hint.setAttribute('aria-hidden','true');$(id).append(hint)}
 for(const menu of document.querySelectorAll('.appMenu')){
+  menu.addEventListener('focusout',event=>{
+    if(!menu.contains(event.relatedTarget))menu.open=false;
+  });
   menu.addEventListener('keydown',event=>{
     if(!['ArrowDown','ArrowUp'].includes(event.key)||event.target.matches('select,input'))return;
     event.preventDefault();

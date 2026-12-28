@@ -12,7 +12,6 @@ body{color:var(--ink)}header{padding:10px 18px;min-height:58px;gap:20px}header h
 .month-event,.month-notes{font-size:13px}.month-cell.outside-month{opacity:1;background:var(--page)}.month-heads span{align-self:center}.now span{font-size:12px;background:#a63225}.month-grid{align-items:stretch}#blockContextMenu{min-width:230px;max-width:calc(100vw - 16px)}
 header .searchbox{flex:1;min-width:180px;max-width:580px;margin:0 auto}
 header .searchDates,header #searchResults{background:var(--surface);color:var(--ink)}
-header #searchResults{position:absolute;top:100%;left:0;right:0;z-index:45}
 header{flex-wrap:wrap}
 [data-fit=true] .scroll:not(.month-scroll){max-height:var(--fit-viewport,none);min-height:0}
 [data-fit=true] .time{padding-top:0;line-height:1;min-height:0}
