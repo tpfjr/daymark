@@ -1,56 +1,12 @@
-
-.itemList{max-height:42vh;overflow:auto;margin:14px 0}.itemRow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #d5ddd7}.itemRow>span{flex:1;overflow-wrap:anywhere}.itemRow input[type=checkbox]{width:auto}.itemRow small{display:block;font-size:11px;opacity:.8}#cleanupDialog,#dayTemplateDialog{width:700px}#cleanupAge{width:100px}#themeToggle{margin-bottom:6px}.hours{margin-top:12px}
-:root[data-theme=dark]{color-scheme:dark;color:#e3ede7;background:#131c1a}
-[data-theme=dark] body{background:#131c1a;color:#e3ede7}
-[data-theme=dark] header,[data-theme=dark] .panel,[data-theme=dark] .stat,[data-theme=dark] .calendar,[data-theme=dark] .heads,[data-theme=dark] .times,[data-theme=dark] dialog,[data-theme=dark] #searchResults{background:#1d2a25;color:#e3ede7;border-color:#3d5148}
-[data-theme=dark] button,[data-theme=dark] input,[data-theme=dark] select,[data-theme=dark] textarea{background:#25382f;color:#e3ede7;border-color:#52665a}
-[data-theme=dark] button:hover,[data-theme=dark] button[aria-pressed=true],[data-theme=dark] .heads .selected{background:#365a49;color:#fff}
-[data-theme=dark] .primary{background:#367b5e;color:#fff}
-[data-theme=dark] .block,[data-theme=dark] .task{background:color-mix(in srgb,var(--accent) 25%,#17241e);color:#f0f6f2;border-color:var(--accent)}
-[data-theme=dark] .block small,[data-theme=dark] .task small{color:#d1e1d7}
-[data-theme=dark] .lane{background:repeating-linear-gradient(to bottom,transparent 0,transparent 23px,#2a3d33 23px,#2a3d33 24px);border-color:#3d5148}
-[data-theme=dark] .hourline,[data-theme=dark] .time,[data-theme=dark] .backlogItem,[data-theme=dark] .itemRow{border-color:#3d5148}
-[data-theme=dark] p,[data-theme=dark] .hint,[data-theme=dark] .saved,[data-theme=dark] .label,[data-theme=dark] .time,[data-theme=dark] .stat span,[data-theme=dark] .searchDates small,[data-theme=dark] .searchresult small,[data-theme=dark] #reportSummary small{color:#b9cbc0}
-[data-theme=dark] .eyebrow,[data-theme=dark] h1 span{color:#91c9ac}
-[data-theme=dark] #reportSummary div{background:#293d32}
-[data-theme=dark] .error,[data-theme=dark] .delete,[data-theme=dark] .overdue{color:#ffb3ac}
-[data-theme=dark] .toast{background:#d9eee0;color:#18291e}
-[data-theme=dark] dialog::backdrop{background:#000a}
-
-[data-theme=dark] input::placeholder,[data-theme=dark] textarea::placeholder{color:#a9beb1;opacity:1}[data-theme=dark] .searchbox>label,[data-theme=dark] .backlogItem small,[data-theme=dark] .label{color:#b9cbc0}
-
-.appearanceLabel{margin-right:8px}.reviewBanner{display:block;width:100%;margin:12px 0;text-align:left}.reviewBanner[hidden]{display:none}#dayTemplateList .itemRow{flex-wrap:wrap}#dayTemplateList input{flex:1;min-width:180px}.block strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#outcomeReviewDialog{width:700px}
-.legacy-outcomes{display:none!important}.noteTools{display:flex;gap:6px;flex-wrap:wrap}.noteTools button{font-size:11px;padding:6px 8px}.addNote textarea,.editNote textarea{box-sizing:border-box;width:100%;min-height:90px;resize:vertical}.addNote{margin:12px 0}.dailyNote{display:grid;grid-template-columns:20px 1fr;gap:5px;padding:12px 0;border-bottom:1px solid #d5ddd7}.dailyNote input{align-self:start;width:auto}.dailyNote small{grid-column:2;font-size:11px;opacity:.75}.noteBody{border:0!important;background:transparent!important;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;padding:0!important;font-weight:400;min-width:0}.dailyNote.done .noteBody{text-decoration:line-through;opacity:.75}.dailyNote.linked,.block.linked{outline:3px solid #d89a26!important;outline-offset:2px;background-color:#fff1bb!important;color:#332a11!important}.editNote{max-width:650px}.noteLink{max-width:100%;width:100%}.reminderSettings{margin-top:18px;border-top:1px solid #d5ddd7;padding-top:12px;font-size:12px}#reminderMinutes{width:70px}#dailyNotesPanel .noteDate{max-width:155px}
-:root[data-theme=gray]{--page:#c1c8ce;--surface:#e9ecef;--ink:#303842;--edge:#929ea8;--tint:#c4ced7;--button:#526373}
-:root[data-theme=blue]{--page:#a7c9e7;--surface:#e5f2fc;--ink:#243c57;--edge:#78a4c5;--tint:#b8d9f3;--button:#356a9c}
-:root[data-theme=pink]{--page:#e6b7cc;--surface:#fae8f1;--ink:#573548;--edge:#c88da9;--tint:#f0c3d8;--button:#9b4e78}
-:root[data-theme=red]{--page:#dfafa6;--surface:#f9e8e3;--ink:#5a3832;--edge:#be8779;--tint:#edbeb2;--button:#a45343}
-:root:is([data-theme=gray],[data-theme=blue],[data-theme=pink],[data-theme=red],[data-theme=charcoal]) body{background:var(--page);color:var(--ink)}
-:root:is([data-theme=gray],[data-theme=blue],[data-theme=pink],[data-theme=red],[data-theme=charcoal]) :is(header,.panel,.stat,.calendar,.heads,.times,dialog,#searchResults){background:var(--surface);color:var(--ink);border-color:var(--edge)}
-:root:is([data-theme=gray],[data-theme=blue],[data-theme=pink],[data-theme=red],[data-theme=charcoal]) :is(button,input,textarea,select){background:var(--surface);color:var(--ink);border-color:var(--edge)}
-:root:is([data-theme=gray],[data-theme=blue],[data-theme=pink],[data-theme=red],[data-theme=charcoal]) :is(button:hover,button[aria-pressed=true],.heads .selected){background:var(--tint)}
-:root:is([data-theme=gray],[data-theme=blue],[data-theme=pink],[data-theme=red],[data-theme=charcoal]) .primary{background:var(--button);color:white}
+.itemList{max-height:42vh;overflow:auto;margin:14px 0}.itemRow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #d5ddd7}.itemRow>span{flex:1;overflow-wrap:anywhere}.itemRow input[type=checkbox]{width:auto}.itemRow small{display:block;font-size:11px;opacity:.8}#cleanupDialog,#dayTemplateDialog{width:700px}#cleanupAge{width:100px}.hours{margin-top:12px}
+.appearanceLabel{margin-right:8px}.reviewBanner{display:block;width:100%;margin:12px 0;text-align:left}.reviewBanner[hidden]{display:none}#dayTemplateList .itemRow{flex-wrap:wrap}#dayTemplateList input{flex:1;min-width:180px}.block strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.legacy-outcomes{display:none!important}.noteTools{display:flex;gap:6px;flex-wrap:wrap}.noteTools button{font-size:11px;padding:6px 8px}.addNote textarea,.editNote textarea{box-sizing:border-box;width:100%;min-height:90px;resize:vertical}.addNote{margin:12px 0}.dailyNote{display:grid;grid-template-columns:20px 1fr;gap:5px;padding:12px 0;border-bottom:1px solid #d5ddd7}.dailyNote input{align-self:start;width:auto}.dailyNote small{grid-column:2;font-size:11px;opacity:.75}.noteBody{border:0!important;background:transparent!important;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;padding:0!important;font-weight:400;min-width:0}.dailyNote.done .noteBody{text-decoration:line-through;opacity:.75}.dailyNote.linked,.block.linked{outline:3px solid #d89a26!important;outline-offset:2px;background-color:#fff1bb!important;color:#332a11!important}.editNote{max-width:650px}.noteLink{max-width:100%;width:100%}#dailyNotesPanel .noteDate{max-width:155px}
 .dailyNoteList{max-height:55vh;overflow:auto;padding:3px}.noteTools{margin-bottom:8px}
-/* Readable secondary text in the calendar, notes pop-out and task tray. */
 :root{font-size:15px}.task{font-size:14px}.task small{font-size:12px;opacity:1}.dailyNote small,.itemRow small{font-size:13px;opacity:1}.dailyNote.done .noteBody{opacity:1;text-decoration:line-through}.backlogItem.done{opacity:1}
-:root:not([data-theme=dark]) :is(.hint,.saved,.label,.category,.panel p,.searchDates small,.searchresult small,.searchcount,.backlogItem small,.stat span,.dailyNote small){color:var(--ink,#455d50)}
-
 #currentTime{font-size:12px;font-weight:600;white-space:nowrap;color:inherit;padding:6px}
 .now{z-index:8;border-top:2px solid #d14935;pointer-events:none}.now span{position:absolute;right:2px;top:-19px;background:#d14935;color:white;border-radius:3px;padding:2px 5px;font-size:10px;white-space:nowrap}
 .month-scroll{max-height:72vh}.month-heads span{padding:0;text-align:center}.month-grid{gap:1px;background:var(--edge,#dce3dc)}
 .month-cell{min-height:145px;min-width:0;padding:6px;background:var(--surface,#fff)}.month-cell.today{box-shadow:inset 0 0 0 2px #39866b}.month-cell.selected{background:var(--tint,#edf5ef)}.month-cell.outside-month{opacity:.55}
 .month-date{border:0;background:transparent;font-weight:700;padding:4px}.month-event{display:block;width:100%;font-size:11px;text-align:left;padding:5px;margin-top:4px;white-space:normal;overflow-wrap:anywhere;border-left:3px solid var(--accent)}.month-notes{font-size:11px;border:0;padding:5px;background:transparent}
 #blockCopyDialog{width:min(440px,90vw)}.context-actions{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}#pasteBlockOptions label{margin:10px 0}.template-step{border-top:1px solid #d5ddd7;padding:14px 0}.template-step h3{margin:0 0 12px}.template-builder{padding:12px;border:1px solid #d5ddd7;border-radius:8px;margin:12px 0}.template-builder textarea{min-height:65px;width:100%}#templateWeekdays{display:flex;flex-wrap:wrap;gap:10px}#templateDraftList{margin:12px 0}.template-step fieldset{margin:12px 0}.template-step>.label input,.template-step>.label select{width:100%}
-[data-theme=dark] .month-cell{background:#1d2a25;color:#e3ede7}[data-theme=dark] .month-cell.selected{background:#365a49}
-
 .month-event.linked{outline:3px solid #d89a26!important;background:#fff1bb!important;color:#332a11!important}
-
-:root[data-theme=charcoal]{color-scheme:dark;--page:#34363a;--surface:#44474c;--ink:#fff2e4;--muted:#e7d9cc;--edge:#737579;--tint:#594b40;--button:#9a502b;--gridline:#56595d}
-[data-theme=charcoal] :is(.lane,.month-cell,.scroll,.grid,.template-builder,.backlogItem,.noteTools){background-color:var(--surface);color:var(--ink);border-color:var(--edge)}
-[data-theme=charcoal] :is(.block,.task,.month-event){background:color-mix(in srgb,var(--accent) 26%,#3d4045);color:#fff5eb}
-[data-theme=charcoal] :is(.block small,.task small,.category,.noteText){color:#f6e6d9}
-[data-theme=charcoal] :is(.selected,.month-cell.selected,button[aria-pressed=true]){background:#654c39;color:#fff3e3;border-color:#ed9963}
-[data-theme=charcoal] :is(.now,.month-cell.today){border-color:#ffac72}
-[data-theme=charcoal] :is(.heads,.time,.hourline,.itemRow,.template-step){border-color:#696a6b}
-
-[data-theme=charcoal] :is(p.hint,body>p,.label){color:var(--muted)}
