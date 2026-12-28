@@ -18,7 +18,7 @@ function visibleRange(){
 }
 const daysVisible=visibleRange,day=date=>data.days[date]??=C.emptyDay();
 function notify(message){$('toast').textContent=message;$('toast').style.display='block';clearTimeout(notify.timer);notify.timer=setTimeout(()=>$('toast').style.display='none',5000)}
-let dirtyDays=new Map(),metaRevision=0,saveRetry,retryCount=0,templateCache=null,templateIndex=new Map(),templateByDay=new Map(),searchOffset=0;
+let dirtyDays=new Map(),metaRevision=0,saveRetry,retryCount=0,templateCache=null,templateIndex=new Map(),templateByDay=new Map();
 function rememberTemplates(date){for(let [key,n]of templateByDay.get(date)||[]){let t=templateIndex.get(key);if(t){t.count-=n;if(t.count<=0)templateIndex.delete(key)}}let counts=new Map();for(let b of data.days[date]?.blocks||[]){let details=b.imported?b.details:'';let key=JSON.stringify([b.cat,details]);counts.set(key,(counts.get(key)||0)+1);let item=templateIndex.get(key)||{cat:b.cat,details,count:0};item.count++;if(b.imported)item.imported=true;templateIndex.set(key,item)}templateByDay.set(date,counts);templateCache=null}
 function indexTemplates(){templateIndex.clear();templateByDay.clear();for(let date of Object.keys(data.days))rememberTemplates(date)}
 function dirty(patches,debounce=false){revision++;for(let p of patches){if(!p.path.length||p.path[0]==='days'&&p.path.length===1){for(let date of new Set([...Object.keys(data.days),...templateByDay.keys()]))dirtyDays.set(date,revision);metaRevision=revision;indexTemplates()}else if(p.path[0]==='days'){let date=p.path[1];dirtyDays.set(date,revision);if(p.path.length===2||p.path[2]==='blocks')rememberTemplates(date)}else{metaRevision=revision;if(['categories','taskSettings','backlog'].includes(p.path[0]))templateCache=null}}$('saveState').textContent='Saving…';clearTimeout(saveTimer);clearTimeout(saveRetry);if(debounce)saveTimer=setTimeout(()=>{burst=null;flush().catch(()=>{})},500);else flush().catch(()=>{})}
@@ -247,8 +247,46 @@ function dismissSearch(){
  $('searchResults').hidden=true;
  setSearchFilters(false);
 }
-function queueSearch(){searchVersion++;searchOffset=0;clearTimeout(searchTimer);searchTimer=setTimeout(()=>search(false),180)}
-async function search(append=false){let query=$('search').value.trim(),version=++searchVersion,box=$('searchResults');if(!append)box.replaceChildren();let active=query||$('searchFrom').value||$('searchTo').value||$('searchType')?.value||$('searchTask')?.value;box.hidden=!active;if(!active)return;try{await flush();if(version!==searchVersion)return;let result=await window.desktop.search({query,from:$('searchFrom').value,to:$('searchTo').value,offset:searchOffset,type:$('searchType')?.value,task:$('searchTask')?.value});if(version!==searchVersion)return;if(result.error)throw Error(result.error);box.querySelector('.moreResults')?.remove();if(!append){let count=document.createElement('div');count.className='searchcount';count.textContent=result.result.total+(result.result.total===1?' match':' matches')+' · recurring search through '+result.result.virtualTo;box.append(count)}for(let {date,b,kind,id,title:matchTitle,body}of result.result.items){let button=document.createElement('button');button.className='searchresult';let title=document.createElement('strong');title.textContent=b?label(b):matchTitle;let summary=document.createElement('small');summary.textContent=b?date+' · '+time(b.start)+'–'+time(b.end):(date?date+' · ':'')+({'daily-note':'Daily note',notes:'Daily notes',outcome:'Archived outcome',backlog:'Backlog item'}[kind]||'');button.append(title,summary);if(b?.notes||body){let note=document.createElement('small');note.textContent=(b?.notes||body).slice(0,220);button.append(note)}button.onclick=()=>{dismissSearch();if(C.isDate(date))selected=date;render();if(b)openEditor(date,b);else if(kind==='daily-note')window.editDailyNote?.(id);else if(kind==='backlog')openBacklog(id);else if(kind==='notes'&&data.days[date]?.dailyNotes?.some(n=>n.id==='legacy-notes:'+date))window.editDailyNote?.('legacy-notes:'+date);else if(kind==='outcome'&&data.days[date]?.dailyNotes?.some(n=>n.id==='legacy-outcome:'+date+':'+id.split(':')[1]))window.editDailyNote?.('legacy-outcome:'+date+':'+id.split(':')[1]);else notify('This is archived legacy text. Export a backup to inspect it.')};box.append(button)}searchOffset+=result.result.items.length;if(searchOffset<result.result.total){let more=document.createElement('button');more.className='moreResults';more.textContent='Load more';more.onclick=()=>search(true);box.append(more)}}catch(e){if(version===searchVersion)box.textContent='Search unavailable: '+e.message}}
+function queueSearch(){
+ searchVersion++;
+ const more=$('searchResults').querySelector('.moreResults');
+ if(more)more.disabled=true;
+ clearTimeout(searchTimer);
+ searchTimer=setTimeout(()=>search(),180);
+}
+async function search(offset=0){
+ const version=++searchVersion,box=$('searchResults');
+ const query=$('search').value.trim(),from=$('searchFrom').value,to=$('searchTo').value;
+ const type=$('searchType')?.value,task=$('searchTask')?.value;
+ if(!offset)box.replaceChildren();
+ box.hidden=!(query||from||to||type||task);
+ if(box.hidden)return;
+ try{
+  await flush();
+  if(version!==searchVersion)return;
+  const result=await window.desktop.search({query,from,to,offset,type,task});
+  if(version!==searchVersion)return;
+  if(result.error)throw Error(result.error);
+  box.querySelector('.moreResults')?.remove();
+  if(!offset){let count=document.createElement('div');count.className='searchcount';count.textContent=result.result.total+(result.result.total===1?' match':' matches')+' · recurring search through '+result.result.virtualTo;box.append(count)}
+  for(let {date,b,kind,id,title:matchTitle,body}of result.result.items){let button=document.createElement('button');button.className='searchresult';let title=document.createElement('strong');title.textContent=b?label(b):matchTitle;let summary=document.createElement('small');summary.textContent=b?date+' · '+time(b.start)+'–'+time(b.end):(date?date+' · ':'')+({'daily-note':'Daily note',notes:'Daily notes',outcome:'Archived outcome',backlog:'Backlog item'}[kind]||'');button.append(title,summary);if(b?.notes||body){let note=document.createElement('small');note.textContent=(b?.notes||body).slice(0,220);button.append(note)}button.onclick=()=>{dismissSearch();if(C.isDate(date))selected=date;render();if(b)openEditor(date,b);else if(kind==='daily-note')window.editDailyNote?.(id);else if(kind==='backlog')openBacklog(id);else if(kind==='notes'&&data.days[date]?.dailyNotes?.some(n=>n.id==='legacy-notes:'+date))window.editDailyNote?.('legacy-notes:'+date);else if(kind==='outcome'&&data.days[date]?.dailyNotes?.some(n=>n.id==='legacy-outcome:'+date+':'+id.split(':')[1]))window.editDailyNote?.('legacy-outcome:'+date+':'+id.split(':')[1]);else notify('This is archived legacy text. Export a backup to inspect it.')};box.append(button)}
+  // Only the current result set can request its next page.
+  const next=offset+result.result.items.length;
+  if(next<result.result.total){
+   const more=document.createElement('button');
+   more.className='moreResults';
+   more.textContent='Load more';
+   more.onclick=()=>{
+    if(version!==searchVersion)return;
+    more.disabled=true;
+    search(next);
+   };
+   box.append(more);
+  }
+ }catch(e){
+  if(version===searchVersion)box.textContent='Search unavailable: '+e.message;
+ }
+}
 $('search').oninput=queueSearch;$('searchFrom').onchange=queueSearch;$('searchTo').onchange=queueSearch;
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='f'){e.preventDefault();$('search').focus();return}if((e.ctrlKey||e.metaKey)&&['z','y'].includes(e.key.toLowerCase())){if(!nativeUndoContext()){e.preventDefault();if(e.shiftKey||e.key.toLowerCase()==='y')redo();else undo()}return}if(e.target.matches('input,textarea,select')||document.querySelector('dialog[open]'))return;if(e.key.toLowerCase()==='n')$('add').click();if(e.key.toLowerCase()==='t')$('today').click()});
 window.desktop.onFlush(async request=>{try{await flush();window.desktop.flushed({ok:true,...request})}catch(e){window.desktop.flushed({ok:false,...request,error:e.message})}});
@@ -326,7 +364,11 @@ function closeBlockMenu(restoreFocus=false){
 }
 function showBlockMenu(e,date,b){if(!b){showPasteBlock(date,slot(e,e.target.closest('.lane')));return}
  blockMenuOpener=e.target.closest('.block,.month-event');
- blockMenu.replaceChildren();const actions=[['Edit block',()=>openEditor(date,b),'contextEdit'],['Edit or delete similar…',()=>manageSimilar(date,b),'contextSimilar'],['Copy with notes',()=>copyCalendarBlock(b,true),'copyBlockNotes'],['Copy without notes',()=>copyCalendarBlock(b,false),'copyBlockOnly']];if(copiedBlock)actions.push(['Paste copied block…',()=>showPasteBlock(date,b.start),'contextPaste']);actions.push(['Delete block',()=>{deleteCalendarBlock(date,b);notify('Block deleted. Undo restores it.')},'contextDelete']);for(let [title,action,id]of actions){let button=document.createElement('button');button.id=id;button.textContent=title;button.setAttribute('role','menuitem');button.setAttribute('aria-label',title);button.onclick=()=>{closeBlockMenu();action()};blockMenu.append(button)}blockMenu.hidden=false;blockMenu.style.left=Math.max(0,Math.min(e.clientX,innerWidth-blockMenu.offsetWidth-8))+'px';blockMenu.style.top=Math.max(0,Math.min(e.clientY,innerHeight-blockMenu.offsetHeight-8))+'px';blockMenu.firstChild.focus()}
+ blockMenu.replaceChildren();const actions=[['Edit block',()=>openEditor(date,b),'contextEdit'],['Edit or delete similar…',()=>manageSimilar(date,b),'contextSimilar'],['Copy with notes',()=>copyCalendarBlock(b,true),'copyBlockNotes'],['Copy without notes',()=>copyCalendarBlock(b,false),'copyBlockOnly']];if(copiedBlock)actions.push(['Paste copied block…',()=>showPasteBlock(date,b.start),'contextPaste']);actions.push(['Delete block',()=>{deleteCalendarBlock(date,b);notify('Block deleted. Undo restores it.')},'contextDelete']);for(let [title,action,id]of actions){let button=document.createElement('button');button.id=id;button.textContent=title;button.setAttribute('role','menuitem');button.setAttribute('aria-label',title);button.onclick=()=>{
+   closeBlockMenu(id==='copyBlockNotes'||id==='copyBlockOnly');
+   action();
+  };
+  blockMenu.append(button)}blockMenu.hidden=false;blockMenu.style.left=Math.max(0,Math.min(e.clientX,innerWidth-blockMenu.offsetWidth-8))+'px';blockMenu.style.top=Math.max(0,Math.min(e.clientY,innerHeight-blockMenu.offsetHeight-8))+'px';blockMenu.firstChild.focus()}
 blockMenu.addEventListener('keydown',event=>{
  const items=[...blockMenu.children],index=items.indexOf(document.activeElement);
  if(event.key==='ArrowDown'||event.key==='ArrowUp'){

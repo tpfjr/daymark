@@ -24,6 +24,12 @@ const {launch} = require('./native-harness.cjs');
         data.backlog[id]={id,cat,title:'Pending '+cat,done:false,notes:'',createdDate:selected};
       }
     }));
+    await click('#heads button:first-of-type');
+    await page.locator('#dateActions').waitFor();
+    for (const name of ['Save day as template','Apply a template']) {
+      check(await page.getByRole('button',{name,exact:true}).isVisible(),'date action label '+name);
+    }
+    await press('Escape');
     await click('#togglerightSidebar');
     check(await page.getByRole('button',{name:'Carry to tomorrow',exact:true}).isVisible(),'carry label');
     for (const id of ['planMenu','dataMenu','viewMenu','settingsMenu','noteMenu']) {
@@ -101,6 +107,37 @@ const {launch} = require('./native-harness.cjs');
     });
     check(current,'stale error replaced newer results');
     await click('header h1');
+    // Seed two real, paginated searches in the test database.
+    await page.evaluate(()=>mutate(()=>{
+      for(const group of ['Alpha','Beta'])for(let i=0;i<103;i++){
+        data.days[selected].dailyNotes.push({id:uid(),text:group+' note '+i,done:false,links:[],originDate:selected});
+      }
+    }));
+    await page.locator('#search').fill('Alpha');
+    await page.locator('.moreResults').waitFor();
+    const retired=await page.evaluate(()=>{
+      const previous=document.querySelector('.moreResults');
+      $('search').value='Beta';
+      $('search').dispatchEvent(new Event('input',{bubbles:true}));
+      previous.click(); // Same turn, before the replacement debounce fires.
+      return previous.disabled || !previous.isConnected;
+    });
+    check(retired,'old load more still active');
+    await page.waitForFunction(()=>document.querySelector('.searchresult strong')?.textContent.startsWith('Beta'));
+    const titles=()=>page.locator('.searchresult strong').allTextContents();
+    const first=await titles();
+    check(first.length===100 && first.every(title=>title.startsWith('Beta')),'replacement skipped page one');
+    const canAppend=await page.locator('.moreResults').isVisible();
+    check(canAppend,'missing second page');
+    if(canAppend){
+      await click('.moreResults');
+      await page.locator('.moreResults').waitFor({state:'hidden'});
+      const all=await titles();
+      check(all.length===103 && new Set(all).size===103 && all.every(t=>t.startsWith('Beta')),'next page duplicates or omissions');
+    }
+    await page.evaluate(()=>search());
+    check((await titles()).length===100,'direct restart did not reset pagination');
+    await click('header h1');
     for(const selector of ['.block','.month-event']){
       if(selector==='.month-event')await click('#monthView');
       const block=page.locator(selector).first();
@@ -109,6 +146,12 @@ const {launch} = require('./native-harness.cjs');
       await page.locator('#blockContextMenu').waitFor();
       await press('Escape');
       check(await block.evaluate(el=>el===document.activeElement),selector+' escape focus');
+      for(const id of ['copyBlockNotes','copyBlockOnly']){
+        await block.focus();
+        await press('Shift+F10');
+        await page.locator('#'+id).press('Enter');
+        check(await block.evaluate(el=>el===document.activeElement),selector+' '+id+' focus');
+      }
     }
     const [tray]=await Promise.all([
       app.context.waitForEvent('page'),
@@ -130,7 +173,20 @@ const {launch} = require('./native-harness.cjs');
         check(before===await colors(),theme+' hover '+selector);
       }
     }
+    const [notes]=await Promise.all([
+      app.context.waitForEvent('page'),
+      page.evaluate(()=>window.desktop.openNotes())
+    ]);
+    for(const tab of [page,notes]){
+      const remove=tab.locator('.dailyNote .removeNote').first();
+      await remove.waitFor({state:'attached'});
+      check(await remove.evaluate(el=>{
+        const style=getComputedStyle(el);
+        return style.padding==='0px' && parseFloat(style.minHeight)>=26 && style.alignSelf==='start';
+      }),'compact delete in '+(tab===page?'sidebar':'pop-out'));
+    }
+    if(process.env.DAYMARK_PREVIEWS)await notes.screenshot({path:path.join(process.env.DAYMARK_PREVIEWS,'notes.png')});
     assert.deepEqual(errors,[]);
-    console.log('PASS menu focus, archived filters, task sizing, search dismissal and hover in seven themes');
+    console.log('PASS menu labels, copy focus, note delete, filtering, sizing, search dismissal/pagination and hover in seven themes');
   } finally { await app.close(); }
 })().catch(e=>{console.error(e);process.exitCode=1;});

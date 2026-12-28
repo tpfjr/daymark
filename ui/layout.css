@@ -16,7 +16,6 @@ header{flex-wrap:wrap}
 [data-fit=true] .scroll:not(.month-scroll){max-height:var(--fit-viewport,none);min-height:0}
 [data-fit=true] .time{padding-top:0;line-height:1;min-height:0}
 .dailyNote{grid-template-columns:20px minmax(0,1fr) 28px}
-.dailyNote .removeNote{padding:0;min-height:26px;align-self:start}
 .multiSelected{outline:3px solid #327abc!important;outline-offset:-3px}
 #selectionActions{margin:4px}.selectingBlocks{user-select:none}
 #similarDialog label,#clearPlannerDialog label{display:block}
